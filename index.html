@@ -1,109 +1,85 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Shorts Storyboard Generator</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Shorts Workflow 2.0</title>
 <style>
-:root{font-family:Inter,system-ui,Arial,sans-serif;color:#18202b;background:#f4f6fa}
-*{box-sizing:border-box}body{margin:0;padding:24px}.wrap{max-width:980px;margin:auto}
-header{margin:8px 0 22px}h1{font-size:clamp(27px,5vw,42px);margin:0 0 8px}
-.sub{color:#5c6675;line-height:1.5}.panel{background:white;border:1px solid #e1e6ee;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 4px 18px #1720330a}
-label{font-weight:650;display:block;margin:0 0 8px}textarea,input,select{width:100%;padding:12px;border:1px solid #ccd4df;border-radius:10px;font:inherit;background:#fff;color:#18202b}
-textarea{min-height:190px;resize:vertical;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-button{border:0;border-radius:10px;padding:12px 17px;font:inherit;font-weight:700;cursor:pointer;background:#222f46;color:white}
-button.secondary{background:#e9eef6;color:#243047}button:disabled{opacity:.45;cursor:not-allowed}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.hint{font-size:13px;color:#657184;margin-top:7px}
-#error{color:#b42318;font-weight:600;margin-top:10px}.scene{border:1px solid #e1e6ee;border-radius:12px;padding:14px;margin:12px 0}
-.scenehead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:750}
-.scene p{margin:9px 0;color:#364152;line-height:1.5}.tag{font-size:12px;background:#edf2fa;padding:4px 8px;border-radius:20px;color:#34445f}
-.small{font-size:13px;color:#657184}.empty{color:#697586;text-align:center;padding:20px}
-@media(max-width:650px){body{padding:14px}.grid{grid-template-columns:1fr}.panel{padding:15px}}
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#edf1f7;background:#0d1117;--panel:#161b22;--line:#303946;--muted:#9ba7b5;--accent:#f0a35b}
+*{box-sizing:border-box}body{margin:0;padding:24px}.wrap{max-width:1080px;margin:auto}header{padding:12px 0 22px}h1{font-size:clamp(28px,5vw,44px);margin:0 0 8px}.sub{color:var(--muted);line-height:1.55}.pill{display:inline-block;color:#ffc58f;background:#3a291c;padding:5px 10px;border-radius:99px;font-size:12px;font-weight:700;margin-bottom:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+label{display:block;font-weight:700;margin:0 0 8px}textarea,input,select{width:100%;padding:12px;border:1px solid #394453;border-radius:10px;background:#0d1117;color:#edf1f7;font:inherit}textarea{min-height:150px;resize:vertical;line-height:1.5}textarea:focus,input:focus,select:focus{outline:2px solid #b8753e;border-color:transparent}
+button{border:0;border-radius:10px;padding:12px 16px;background:#f0a35b;color:#1c130c;font-weight:800;font:inherit;cursor:pointer}button.secondary{background:#27313d;color:#edf1f7;border:1px solid #394453}button:disabled{opacity:.4;cursor:not-allowed}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.hint,.small{font-size:13px;color:var(--muted);line-height:1.5}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.tab{background:#202a36;color:#dce5ef}.tab.active{background:#f0a35b;color:#1c130c}
+.scene{border:1px solid var(--line);border-radius:12px;padding:15px;margin:12px 0;background:#10161e}.scenehead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.tag{font-size:12px;background:#283443;color:#cbd7e4;padding:5px 9px;border-radius:99px}.scene p{line-height:1.55}.scene textarea{min-height:90px;margin-top:8px}.scene strong{color:#ffd0a3}.empty{color:var(--muted);text-align:center;padding:28px}.status{color:#9bd8a9;font-size:13px;margin-top:10px}.sectiontitle{font-size:20px;margin:0 0 12px}.footer{padding:12px 0 30px;color:var(--muted);font-size:12px}
+@media(max-width:700px){body{padding:14px}.grid,.three{grid-template-columns:1fr}.panel{padding:15px}}
 </style>
 </head>
 <body><div class="wrap">
-<header>
-<h1>AI Shorts Storyboard Generator</h1>
-<div class="sub">Turn a narration draft into a timed, editable scene plan. Runs locally in your browser; your script is not uploaded anywhere.</div>
-</header>
+<header><span class="pill">CREATOR TOOLKIT · VERSION 2.0</span><h1>AI Shorts Workflow</h1><div class="sub">Turn a voiceover into a timed storyboard, scene-specific visual prompts and a Claude-ready production brief. Runs locally in your browser; nothing is uploaded.</div></header>
 <section class="panel">
-<label for="script">Paste your narration</label>
-<textarea id="script" placeholder="Paste your voiceover here. Separate paragraphs with blank lines if you want to guide scene breaks."></textarea>
-<div class="grid" style="margin-top:15px">
+<h2 class="sectiontitle">1. Project setup</h2>
+<div class="grid">
+<div><label for="project">Project / video title</label><input id="project" value="Untitled Shorts Project" placeholder="e.g. My Ex Invited Me To Her Wedding"></div>
+<div><label for="style">Visual style</label><select id="style"><option>cinematic minimalist 2D animation</option><option>high-detail 2D illustrated animation</option><option>3D stylized animation</option><option>comic-book illustration</option><option>photorealistic cinematic</option></select></div>
+</div>
+<div style="margin-top:14px"><label for="script">2. Paste narration</label><textarea id="script" placeholder="Paste the complete voiceover. Separate paragraphs with blank lines to guide scene breaks."></textarea></div>
+<div class="grid three" style="margin-top:14px">
 <div><label for="duration">Target duration (seconds)</label><input id="duration" type="number" min="10" max="300" value="50"></div>
 <div><label for="count">Number of scenes</label><input id="count" type="number" min="2" max="30" value="8"></div>
-<div><label for="pace">Narration pace</label><select id="pace"><option value="2.2">Dramatic (slow)</option><option value="2.6" selected>Natural</option><option value="3">Fast-paced</option></select></div>
+<div><label for="pace">Narration pace</label><select id="pace"><option value="2.2">Dramatic · 2.2 words/sec</option><option value="2.6" selected>Natural · 2.6 words/sec</option><option value="3">Fast · 3 words/sec</option></select></div>
 </div>
-<div class="hint">Pace is an estimate in words per second. Timing is distributed by word count, then adjusted to fit your target duration.</div>
-<div class="actions"><button id="generate">Generate storyboard</button><button class="secondary" id="example">Load example</button><button class="secondary" id="clear">Clear</button></div>
-<div id="error" role="alert"></div>
+<div class="hint">Timing is estimated from word count and distributed to match the target runtime. Always compare it with the actual recorded voiceover.</div>
+<div class="actions"><button id="generate">Generate storyboard</button><button class="secondary" id="example">Load example</button><button class="secondary" id="clear">Clear</button></div><div id="error" class="small" role="alert"></div>
 </section>
 <section class="panel">
-<div class="scenehead"><span>Generated storyboard</span><span class="small" id="summary">No storyboard yet</span></div>
-<div id="results" class="empty">Your timed scenes will appear here.</div>
-<div class="actions"><button id="downloadCsv" class="secondary" disabled>Download CSV</button><button id="downloadTxt" class="secondary" disabled>Download TXT</button><button id="copy" class="secondary" disabled>Copy storyboard</button></div>
+<h2 class="sectiontitle">3. Character consistency</h2>
+<div class="grid">
+<div><label for="characters">Character descriptions</label><textarea id="characters" placeholder="Main character: young man, messy black hair, dark expressive eyes, charcoal suit.&#10;Ex-girlfriend: young woman, long dark hair, ivory wedding dress.&#10;Best friend: young man, brown hair, navy suit."></textarea></div>
+<div><label for="world">Setting / continuity notes</label><textarea id="world" placeholder="Keep the same wedding venue, character designs, outfits and color palette across scenes. Flashbacks use a warmer, softer grade."></textarea></div>
+</div>
+<div class="hint">Add stable visual details here. The generator inserts them into every scene prompt to help maintain consistency.</div>
 </section>
-<p class="small">Note: This tool estimates timing from word count. Always compare the storyboard against your recorded narration and adjust scene cuts to match the actual audio.</p>
+<section class="panel">
+<div class="scenehead"><h2 class="sectiontitle">4. Generated production plan</h2><span id="summary" class="small">No storyboard yet</span></div>
+<div class="tabs"><button class="tab active" data-tab="scenes">Scene breakdown</button><button class="tab" data-tab="claude">Claude prompt</button></div>
+<div id="sceneView"><div id="results" class="empty">Paste narration and generate your storyboard.</div></div>
+<div id="claudeView" hidden><label for="claudePrompt">Ready-to-copy production prompt</label><textarea id="claudePrompt" style="min-height:300px" readonly></textarea><div class="actions"><button id="copyPrompt" class="secondary">Copy Claude prompt</button></div></div>
+<div class="actions"><button id="downloadTxt" class="secondary" disabled>Download storyboard TXT</button><button id="downloadCsv" class="secondary" disabled>Download scene CSV</button><button id="copyAll" class="secondary" disabled>Copy storyboard</button></div><div id="status" class="status"></div>
+</section>
+<div class="footer">AI Shorts Workflow is an independent open-source starter project. It creates text-based production plans; it does not generate audio, images or video, and it does not call an AI API.</div>
 </div>
 <script>
-const $=id=>document.getElementById(id);
-let scenes=[];
-function splitSentences(text){
-  const paras=text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
-  if(paras.length>1) return paras.flatMap(p=>p.match(/[^.!?]+[.!?]?/g)||[p]).map(s=>s.trim()).filter(Boolean);
-  return (text.match(/[^.!?]+[.!?]?/g)||[]).map(s=>s.trim()).filter(Boolean);
+const $=id=>document.getElementById(id);let scenes=[];
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function splitText(t){let p=t.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);let a=p.length>1?p.flatMap(x=>x.match(/[^.!?]+[.!?]?/g)||[x]):(t.match(/[^.!?]+[.!?]?/g)||[]);return a.map(x=>x.trim()).filter(Boolean);}
+function groupLines(lines,n){let groups=Array.from({length:n},()=>[]),weights=Array(n).fill(0);lines.forEach(line=>{let i=weights.indexOf(Math.min(...weights));groups[i].push(line);weights[i]+=line.split(/\s+/).length;});return groups.map(g=>g.join(' ')).filter(Boolean);}
+function visualFor(text,i){let t=text.toLowerCase(),beat='Show the character delivering this exact story beat through clear physical action and readable facial emotion.';
+if(/wedding|bride|groom|altar|priest|bouquet/.test(t))beat='Wedding venue with guests and altar; use a cinematic reveal, reaction shot or over-the-shoulder framing appropriate to this beat.';
+if(/phone|text|message|screenshot|note|slip/.test(t))beat='Use an insert close-up of the phone, note or message, then cut to the receiving character’s reaction. Keep any visible text short and spelled exactly.';
+if(/thought|believed|until|saved|betray|cheat|fake|secret|love/.test(t))beat='Emphasize the emotional reversal with a close-up, meaningful eye movement and a clear change in body language.';
+if(/flashback|six months|rent|paying|created|sent/.test(t))beat='Use a distinct flashback composition with a warmer color grade and show the action that proves this narration.';
+return beat;}
+function build(){
+$('error').textContent='';$('status').textContent='';
+let t=$('script').value.trim(),d=Number($('duration').value),n=Number($('count').value);
+if(!t){$('error').textContent='Paste narration first.';return;}
+if(!Number.isFinite(d)||d<10||d>300){$('error').textContent='Duration must be 10–300 seconds.';return;}
+if(!Number.isInteger(n)||n<2||n>30){$('error').textContent='Choose 2–30 scenes.';return;}
+let lines=splitText(t);if(lines.length<2){$('error').textContent='Add at least two sentences.';return;}
+let groups=groupLines(lines,Math.min(n,lines.length)),w=groups.map(x=>x.split(/\s+/).length),total=w.reduce((a,b)=>a+b,0),cur=0;
+scenes=groups.map((voice,i)=>{let start=cur;cur+=d*w[i]/total;return{number:i+1,start,end:i===groups.length-1?d:cur,voice,visual:visualFor(voice,i)};});
+render();$('status').textContent='Storyboard generated. Review the timings and edit each visual prompt before production.';
 }
-function groupSentences(sentences,n){
-  const words=sentences.map(s=>s.split(/\s+/).length), total=words.reduce((a,b)=>a+b,0);
-  const groups=[]; let current=[], cw=0, used=0;
-  sentences.forEach((s,i)=>{
-    const remaining=n-groups.length, left=sentences.length-i;
-    if(current.length && groups.length<n-1 && cw>=total/n && left>=remaining){
-      groups.push(current.join(" "));current=[];cw=0;
-    }
-    current.push(s);cw+=words[i];
-  });
-  if(current.length)groups.push(current.join(" "));
-  while(groups.length>n){
-    groups[groups.length-2]+=" "+groups.pop();
-  }
-  return groups;
-}
-function timeFmt(s){return s.toFixed(1)+"s"}
-function generate(){
-  $("error").textContent="";
-  const text=$("script").value.trim(), duration=Number($("duration").value), n=Number($("count").value), pace=Number($("pace").value);
-  if(!text){$("error").textContent="Paste a narration first.";return}
-  if(!Number.isFinite(duration)||duration<10||duration>300){$("error").textContent="Choose a duration between 10 and 300 seconds.";return}
-  if(!Number.isInteger(n)||n<2||n>30){$("error").textContent="Choose between 2 and 30 scenes.";return}
-  const sentences=splitSentences(text);
-  if(sentences.length<2){$("error").textContent="Add at least two sentences so the narration can be divided into scenes.";return}
-  const groups=groupSentences(sentences,Math.min(n,sentences.length));
-  const weights=groups.map(g=>g.split(/\s+/).length), total=weights.reduce((a,b)=>a+b,0);
-  let cursor=0;
-  scenes=groups.map((voice,i)=>{
-    const start=cursor, length=duration*weights[i]/total;cursor+=length;
-    return {number:i+1,start,end:i===groups.length-1?duration:cursor,voice};
-  });
-  render();
-}
-function render(){
-  const totalWords=scenes.reduce((a,s)=>a+s.voice.split(/\s+/).length,0);
-  $("summary").textContent=`${scenes.length} scenes · ${totalWords} words · ${$("duration").value}s target`;
-  $("results").className="";
-  $("results").innerHTML=scenes.map(s=>`<article class="scene">
-    <div class="scenehead"><span>Scene ${s.number}</span><span class="tag">${timeFmt(s.start)} – ${timeFmt(s.end)}</span></div>
-    <p>${escapeHtml(s.voice)}</p><div class="small">Visual direction: Illustrate this exact beat; show the character's emotion and a clear change in action or camera framing.</div>
-  </article>`).join("");
-  ["downloadCsv","downloadTxt","copy"].forEach(id=>$(id).disabled=false);
-}
-function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function asText(){return scenes.map(s=>`SCENE ${s.number} | ${timeFmt(s.start)}–${timeFmt(s.end)}\nNARRATION: ${s.voice}\nVISUAL: Illustrate this exact beat with expressive character movement and a clear camera change.\n`).join("\n")}
-function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
-$("generate").onclick=generate;
-$("example").onclick=()=>{$("script").value="My ex invited me to her wedding, and the groom was my best friend. I was about to leave when she slipped me a note. It said, don't let me marry him. Then I discovered he'd been paying her rent for six months. I thought he stole her from me. Until she whispered, he saved me from you. She showed me screenshots of me cheating. But I'd never sent those messages. My best friend had faked everything because he was secretly in love with her. I exposed him. But then the priest asked if anyone objected, and my own father stood up.";generate()};
-$("clear").onclick=()=>{$("script").value="";scenes=[];$("results").className="empty";$("results").textContent="Your timed scenes will appear here.";$("summary").textContent="No storyboard yet";$("error").textContent="";["downloadCsv","downloadTxt","copy"].forEach(id=>$(id).disabled=true)};
-$("downloadTxt").onclick=()=>download("shorts-storyboard.txt",asText(),"text/plain");
-$("downloadCsv").onclick=()=>{const rows=[["Scene","Start (s)","End (s)","Narration"],...scenes.map(s=>[s.number,s.start.toFixed(1),s.end.toFixed(1),s.voice])];const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");download("shorts-storyboard.csv",csv,"text/csv")};
-$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(asText());$("copy").textContent="Copied!";setTimeout(()=>$("copy").textContent="Copy storyboard",1400)}catch(e){$("error").textContent="Clipboard access unavailable. Use Download TXT instead."}};
+function promptText(){let chars=$('characters').value.trim()||'Define and maintain consistent character appearances throughout.';let world=$('world').value.trim()||'Maintain continuity of locations, props, lighting and wardrobe.';let style=$('style').value;return `You are an expert vertical-video animation director. Create a ${$('duration').value}-second 9:16 YouTube Short titled "${$('project').value}".\\nVISUAL STYLE: ${style}.\\nCHARACTER BIBLE:\\n${chars}\\nCONTINUITY:\\n${world}\\n\\nFollow this scene plan exactly. Narration must match each scene and fit its time window. Do not add unrelated scenes or invent dialogue. Use expressive full-body movement, meaningful object interaction, detailed environments, varied camera angles and active camera movement. Keep character designs consistent.\\n\\n${scenes.map(s=>`SCENE ${s.number} (${s.start.toFixed(1)}–${s.end.toFixed(1)}s)\\nNARRATION: ${s.voice}\\nVISUAL DIRECTION: ${s.visual}\\nVISUAL PROMPT: ${style}; ${chars}; ${world}; ${s.visual} Compose for vertical 9:16.\\n`).join('\\n')}\\n\\nDELIVERY: finished vertical video, synchronized voiceover, readable subtitles, sound design and music. Total runtime must be approximately ${$('duration').value} seconds. Do not extend narration beyond the scene timings.`;}
+function render(){let words=scenes.reduce((a,s)=>a+s.voice.split(/\s+/).length,0);$('summary').textContent=`${scenes.length} scenes · ${words} words · ${$('duration').value}s target`;$('results').innerHTML=scenes.map((s,i)=>`<article class="scene"><div class="scenehead"><strong>SCENE ${s.number}</strong><span class="tag">${s.start.toFixed(1)}s – ${s.end.toFixed(1)}s · ${(s.end-s.start).toFixed(1)}s</span></div><p><strong>Narration:</strong> ${esc(s.voice)}</p><label for="visual${i}">Visual direction / prompt</label><textarea id="visual${i}">${esc(s.visual)}</textarea></article>`).join('');$('claudePrompt').value=promptText();['downloadTxt','downloadCsv','copyAll'].forEach(id=>$(id).disabled=false);}
+function syncVisuals(){scenes.forEach((s,i)=>{let el=$('visual'+i);if(el)s.visual=el.value;});$('claudePrompt').value=promptText();}
+function txt(){syncVisuals();return `PROJECT: ${$('project').value}\\nDURATION: ${$('duration').value}s\\nSTYLE: ${$('style').value}\\n\\n`+scenes.map(s=>`SCENE ${s.number} | ${s.start.toFixed(1)}–${s.end.toFixed(1)} seconds\\nNARRATION: ${s.voice}\\nVISUAL: ${s.visual}\\n`).join('\\n');}
+function download(name,data,type){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u);}
+$('generate').onclick=build;
+$('example').onclick=()=>{$('project').value='My Ex Invited Me To Her Wedding';$('script').value="My ex invited me to her wedding… and the groom was my BEST FRIEND.\\n\\nI was about to leave when she slipped me a note.\\n\\nDon't let me marry him.\\n\\nThen I discovered he'd been paying her rent for six months.\\n\\nI thought he stole her from me. Until she whispered, he saved me from you.\\n\\nShe showed me screenshots of me cheating. But I'd never sent those messages.\\n\\nMy best friend had faked everything because he was secretly in love with her.\\n\\nI exposed him. But then the priest asked if anyone objected, and my own father stood up.";$('characters').value="Protagonist: young adult man, messy black hair, dark expressive eyes, charcoal formal suit.\\nEx-girlfriend: young adult woman, long dark hair, ivory wedding dress.\\nBest friend: young adult man, brown hair, navy suit.\\nFather: middle-aged man, slightly grey hair, black formal suit.";$('world').value="Elegant wedding venue with flower arrangements, wooden pews, guests and a raised altar. Keep all character designs and outfits consistent. Flashbacks use warmer lighting.";build();};
+$('clear').onclick=()=>{$('script').value='';$('results').innerHTML='Paste narration and generate your storyboard.';$('summary').textContent='No storyboard yet';scenes=[];$('claudePrompt').value='';['downloadTxt','downloadCsv','copyAll'].forEach(id=>$(id).disabled=true);$('error').textContent='';$('status').textContent='';};
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));$('sceneView').hidden=b.dataset.tab!=='scenes';$('claudeView').hidden=b.dataset.tab!=='claude';if(b.dataset.tab==='claude')syncVisuals();});
+$('downloadTxt').onclick=()=>download('ai-shorts-storyboard.txt',txt(),'text/plain');
+$('downloadCsv').onclick=()=>{syncVisuals();let rows=[['Scene','Start seconds','End seconds','Narration','Visual direction'],...scenes.map(s=>[s.number,s.start.toFixed(1),s.end.toFixed(1),s.voice,s.visual])];download('ai-shorts-scenes.csv',rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\\n'),'text/csv');};
+async function copy(s){try{await navigator.clipboard.writeText(s);$('status').textContent='Copied to clipboard.';}catch(e){$('status').textContent='Clipboard unavailable; use a download button.';}}
+$('copyAll').onclick=()=>copy(txt());$('copyPrompt').onclick=()=>{syncVisuals();copy($('claudePrompt').value);};
 </script></body></html>
