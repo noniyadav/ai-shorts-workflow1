@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Shorts Storyboard Generator</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#18202b;background:#f4f6fa}
+*{box-sizing:border-box}body{margin:0;padding:24px}.wrap{max-width:980px;margin:auto}
+header{margin:8px 0 22px}h1{font-size:clamp(27px,5vw,42px);margin:0 0 8px}
+.sub{color:#5c6675;line-height:1.5}.panel{background:white;border:1px solid #e1e6ee;border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 4px 18px #1720330a}
+label{font-weight:650;display:block;margin:0 0 8px}textarea,input,select{width:100%;padding:12px;border:1px solid #ccd4df;border-radius:10px;font:inherit;background:#fff;color:#18202b}
+textarea{min-height:190px;resize:vertical;line-height:1.5}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+button{border:0;border-radius:10px;padding:12px 17px;font:inherit;font-weight:700;cursor:pointer;background:#222f46;color:white}
+button.secondary{background:#e9eef6;color:#243047}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.hint{font-size:13px;color:#657184;margin-top:7px}
+#error{color:#b42318;font-weight:600;margin-top:10px}.scene{border:1px solid #e1e6ee;border-radius:12px;padding:14px;margin:12px 0}
+.scenehead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:750}
+.scene p{margin:9px 0;color:#364152;line-height:1.5}.tag{font-size:12px;background:#edf2fa;padding:4px 8px;border-radius:20px;color:#34445f}
+.small{font-size:13px;color:#657184}.empty{color:#697586;text-align:center;padding:20px}
+@media(max-width:650px){body{padding:14px}.grid{grid-template-columns:1fr}.panel{padding:15px}}
+</style>
+</head>
+<body><div class="wrap">
+<header>
+<h1>AI Shorts Storyboard Generator</h1>
+<div class="sub">Turn a narration draft into a timed, editable scene plan. Runs locally in your browser; your script is not uploaded anywhere.</div>
+</header>
+<section class="panel">
+<label for="script">Paste your narration</label>
+<textarea id="script" placeholder="Paste your voiceover here. Separate paragraphs with blank lines if you want to guide scene breaks."></textarea>
+<div class="grid" style="margin-top:15px">
+<div><label for="duration">Target duration (seconds)</label><input id="duration" type="number" min="10" max="300" value="50"></div>
+<div><label for="count">Number of scenes</label><input id="count" type="number" min="2" max="30" value="8"></div>
+<div><label for="pace">Narration pace</label><select id="pace"><option value="2.2">Dramatic (slow)</option><option value="2.6" selected>Natural</option><option value="3">Fast-paced</option></select></div>
+</div>
+<div class="hint">Pace is an estimate in words per second. Timing is distributed by word count, then adjusted to fit your target duration.</div>
+<div class="actions"><button id="generate">Generate storyboard</button><button class="secondary" id="example">Load example</button><button class="secondary" id="clear">Clear</button></div>
+<div id="error" role="alert"></div>
+</section>
+<section class="panel">
+<div class="scenehead"><span>Generated storyboard</span><span class="small" id="summary">No storyboard yet</span></div>
+<div id="results" class="empty">Your timed scenes will appear here.</div>
+<div class="actions"><button id="downloadCsv" class="secondary" disabled>Download CSV</button><button id="downloadTxt" class="secondary" disabled>Download TXT</button><button id="copy" class="secondary" disabled>Copy storyboard</button></div>
+</section>
+<p class="small">Note: This tool estimates timing from word count. Always compare the storyboard against your recorded narration and adjust scene cuts to match the actual audio.</p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let scenes=[];
+function splitSentences(text){
+  const paras=text.split(/\n\s*\n/).map(x=>x.trim()).filter(Boolean);
+  if(paras.length>1) return paras.flatMap(p=>p.match(/[^.!?]+[.!?]?/g)||[p]).map(s=>s.trim()).filter(Boolean);
+  return (text.match(/[^.!?]+[.!?]?/g)||[]).map(s=>s.trim()).filter(Boolean);
+}
+function groupSentences(sentences,n){
+  const words=sentences.map(s=>s.split(/\s+/).length), total=words.reduce((a,b)=>a+b,0);
+  const groups=[]; let current=[], cw=0, used=0;
+  sentences.forEach((s,i)=>{
+    const remaining=n-groups.length, left=sentences.length-i;
+    if(current.length && groups.length<n-1 && cw>=total/n && left>=remaining){
+      groups.push(current.join(" "));current=[];cw=0;
+    }
+    current.push(s);cw+=words[i];
+  });
+  if(current.length)groups.push(current.join(" "));
+  while(groups.length>n){
+    groups[groups.length-2]+=" "+groups.pop();
+  }
+  return groups;
+}
+function timeFmt(s){return s.toFixed(1)+"s"}
+function generate(){
+  $("error").textContent="";
+  const text=$("script").value.trim(), duration=Number($("duration").value), n=Number($("count").value), pace=Number($("pace").value);
+  if(!text){$("error").textContent="Paste a narration first.";return}
+  if(!Number.isFinite(duration)||duration<10||duration>300){$("error").textContent="Choose a duration between 10 and 300 seconds.";return}
+  if(!Number.isInteger(n)||n<2||n>30){$("error").textContent="Choose between 2 and 30 scenes.";return}
+  const sentences=splitSentences(text);
+  if(sentences.length<2){$("error").textContent="Add at least two sentences so the narration can be divided into scenes.";return}
+  const groups=groupSentences(sentences,Math.min(n,sentences.length));
+  const weights=groups.map(g=>g.split(/\s+/).length), total=weights.reduce((a,b)=>a+b,0);
+  let cursor=0;
+  scenes=groups.map((voice,i)=>{
+    const start=cursor, length=duration*weights[i]/total;cursor+=length;
+    return {number:i+1,start,end:i===groups.length-1?duration:cursor,voice};
+  });
+  render();
+}
+function render(){
+  const totalWords=scenes.reduce((a,s)=>a+s.voice.split(/\s+/).length,0);
+  $("summary").textContent=`${scenes.length} scenes · ${totalWords} words · ${$("duration").value}s target`;
+  $("results").className="";
+  $("results").innerHTML=scenes.map(s=>`<article class="scene">
+    <div class="scenehead"><span>Scene ${s.number}</span><span class="tag">${timeFmt(s.start)} – ${timeFmt(s.end)}</span></div>
+    <p>${escapeHtml(s.voice)}</p><div class="small">Visual direction: Illustrate this exact beat; show the character's emotion and a clear change in action or camera framing.</div>
+  </article>`).join("");
+  ["downloadCsv","downloadTxt","copy"].forEach(id=>$(id).disabled=false);
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function asText(){return scenes.map(s=>`SCENE ${s.number} | ${timeFmt(s.start)}–${timeFmt(s.end)}\nNARRATION: ${s.voice}\nVISUAL: Illustrate this exact beat with expressive character movement and a clear camera change.\n`).join("\n")}
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$("generate").onclick=generate;
+$("example").onclick=()=>{$("script").value="My ex invited me to her wedding, and the groom was my best friend. I was about to leave when she slipped me a note. It said, don't let me marry him. Then I discovered he'd been paying her rent for six months. I thought he stole her from me. Until she whispered, he saved me from you. She showed me screenshots of me cheating. But I'd never sent those messages. My best friend had faked everything because he was secretly in love with her. I exposed him. But then the priest asked if anyone objected, and my own father stood up.";generate()};
+$("clear").onclick=()=>{$("script").value="";scenes=[];$("results").className="empty";$("results").textContent="Your timed scenes will appear here.";$("summary").textContent="No storyboard yet";$("error").textContent="";["downloadCsv","downloadTxt","copy"].forEach(id=>$(id).disabled=true)};
+$("downloadTxt").onclick=()=>download("shorts-storyboard.txt",asText(),"text/plain");
+$("downloadCsv").onclick=()=>{const rows=[["Scene","Start (s)","End (s)","Narration"],...scenes.map(s=>[s.number,s.start.toFixed(1),s.end.toFixed(1),s.voice])];const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");download("shorts-storyboard.csv",csv,"text/csv")};
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText(asText());$("copy").textContent="Copied!";setTimeout(()=>$("copy").textContent="Copy storyboard",1400)}catch(e){$("error").textContent="Clipboard access unavailable. Use Download TXT instead."}};
+</script></body></html>
